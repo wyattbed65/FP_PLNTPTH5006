@@ -5,9 +5,9 @@
 
 2.) The prcoedure for MultiQC creates a MutliQC report from the FastQC reports that were generated from the TrimGalore procedure. This will allow me to check for data quality, ensure that the TrimGalore worked. 
 
-3.) 
+3.) The procedure for STAR alignment has been completed. I ran STAR alignment for each sample. To complete this, I had to create a reference genome index using a tomato reference genome. After the genome_index was created, I wrote two seperate Star Alignment scripts, one for Sample 1 and Sample 2. Then, I routed the results to two seperate directories. I then created a MultiQC report using STAR Alignment outputs. 
 
-4.)
+4.) I have successfully run the procedure to create a Salmon Index. I downloaded a reference transcript for tomato. I need to figure out how to use Salmon Quant, as I can not figure out how to split my paired end reads into forward and reverse to run my Salmon Quant. 
 
 5.) I will use R to use a DEseq2 package. I am still uncertain how to do this, however the lecture on Monday will help clear this up.
 
@@ -17,11 +17,13 @@
 
 # **To-Do List**
 
-1.) Create scripts for the differential analysis steps. I want to wait until we go over this in lecture before I attempt to create a script for it.
+1.) I can not figure out how to seperate my paired end reads into Forward and Reverse reads. I need to do this to perform Salmon Quantification. 
 
-2.) Following differential analysis steps, I need to create scripts to filter differential analysis data. I will create scripts to first filter out genes that have little change and are non-significant. Then, I will create scripts to create a list of upregulate genes and downregulated genes.
+2.) Create scripts for the differential analysis steps. I want to wait until we go over this in lecture before I attempt to create a script for it.
 
-3.) I will create scripts for Go-Term Enrichment analysis. I want to have a solid understanding of the differential analysis software before I begin to create these scripts. 
+3.) Following differential analysis steps, I need to create scripts to filter differential analysis data. I will create scripts to first filter out genes that have little change and are non-significant. Then, I will create scripts to create a list of upregulate genes and downregulated genes.
+
+4.) I will create scripts for Go-Term Enrichment analysis. I want to have a solid understanding of the differential analysis software before I begin to create these scripts. 
 
 
 # **Changes to Proposal**

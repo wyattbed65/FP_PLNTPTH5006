@@ -1,10 +1,12 @@
 #!/bin/bash
-#SBATCH --account=PAS3493
+#SBATCH --account=PAS2880
 #SBATCH --cpus-per-task=8
 #SBATCH --time=30
 #SBATCH --mail-type=FAIL
-#SBATCH --output=slurm-salmon_quant-%j.out
+#SBATCH --output=slurm-starmultiqc-%j.out
 set -euo pipefail
+
+#Note: I used PAS2880 instead of PAS3493 for this batch job.
 
 #CONTAINER
 
