@@ -1,6 +1,6 @@
 # Steps To Create Salmon Count Tables
 
-## There are two steps that need to be completed for Salmon. One is the index step and one is the quantification step. 
+## There are two steps that need to be completed for Salmon. One is the index step and one is the quantification step.
 
 ### Steps For Salmon Index
 
@@ -10,12 +10,10 @@
 #Downloading Transcript Data into OSC
 scp ~/Desktop/PLNTPTH5006/tomato_transcripts.zip wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/ReferenceGenome
 ```
-
 ```bash
 #Separating the FASTA File From the Zip File
 unzip -l ReferenceGenome/tomato_transcripts.zip
 ```
-
 ```bash
 #output
 Archive:  ReferenceGenome/tomato_transcripts.zip
@@ -30,18 +28,26 @@ Archive:  ReferenceGenome/tomato_transcripts.zip
 ---------                     -------
 130205276                     6 files
 ```
-
 ```bash
 #Isolating Desired FASTA File (.fna)
 unzip -j ReferenceGenome/tomato_transcripts.zip "ncbi_dataset/data/GCF_036512215.1/rna.fna" -d ReferenceGenome/
 ```
-
 ```bash
 #Creating Salmon Index
 sbatch scripts/salmon_index.sh ReferenceGenome/rna.fna results/Salmon/Index
 ```
 
+
 ### Steps For Salmon Quantification
 
-#### Note: Salmon Quant Will Not Take a Paired End Dataset. The Data Downloaded Is Paired End Data, So It Must Be Split Into Forward and Reverse Reads Before Salmon Quant. 
+
+```bash
+#Run Salmon Quantification For Sample 1
+sbatch scripts/salmon_quant.sh
+```
+
+```bash
+#Run Salmon Quantification for Sample 2
+sbatch scripts/salmonquant2.sh
+```
 

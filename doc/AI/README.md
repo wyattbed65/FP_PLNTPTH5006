@@ -131,3 +131,66 @@ Verification: Run ls -lh ReferenceGenome/GCF_036512215.1_SLM_r2.1_genomic.fna an
 2
 Confirm the Extracted File Is Uncompressed FASTA
 Check the first character of the extracted file to be certain it starts with > rather than a zip header:
+
+**Prompt** I have a paired read data, how do i separate it into r1 and r2
+
+**Response** How you separate paired-end reads into R1 and R2 depends on your starting file format:
+
+1. From an SRA file (.sra)
+
+Use fastq-dump or fasterq-dump from the SRA Toolkit with the split-files flag:
+bash
+fastq-dump --split-files <SRR_ID>.sra
+Use code with caution.
+This outputs _1.fastq (R1) and _2.fastq (R2).
+
+2. From an interleaved FASTQ file (R1 and R2 alternating in one file)
+
+In an interleaved FASTQ, each 4-line R1 record is followed by its 4-line R2 record. You can split them with a shell command (awk):
+bash
+awk 'NR%8==1 || NR%8==2 || NR%8==3 || NR%8==4 {print > "reads_R1.fastq"} NR%8==5 || NR%8==6 || NR%8==7 || NR%8==0 {print > "reads_R2.fastq"}' interleaved.fastq
+Use code with caution.
+Or use reformat.sh from BBMap:
+bash
+reformat.sh in=interleaved.fastq out1=reads_R1.fastq out2=reads_R2.fastq
+Use code with caution.
+
+3. Check read pairing order
+
+Make sure R1 and R2 stay in the same order and match 1:1 across both files. Community members on Biostars note that if your paired files become out of sync, tools like repair.sh from BBMap can restore pairing and filter out singletons.
+What file format (such as .sra, interleaved .fastq/.fastq.gz, or unaligned .bam) do you currently have, and what downstream tool (like STAR or Salmon) are you using next?
+
+**Prompt**
+
+how do i install gffread on osc
+
+**Response**
+
+bash
+module load miniconda3
+
+bash
+conda create -n gffread_env -c bioconda -c conda-forge gffread
+
+bash
+source activate gffread_env
+gffread --version
+
+**Prompt** the aligned.to transcriptome did use the GTF annotations, what should i use for the salmon then/
+
+
+**Response**
+Because Aligned.toTranscriptome.out.bam was generated using your GTF annotation, Salmon needs a transcript FASTA built from that exact same genome FASTA and GTF annotation—not ReferenceGenome/rna.fna unless its transcript IDs match the BAM's @SQ headers.
+
+When STAR creates Aligned.toTranscriptome.out.bam from a genome FASTA + GTF, the transcript names (SN: in the BAM header) come from the GTF's transcript attributes (such as transcript_id). If Salmon's reference uses different transcript IDs or a different annotation version, fragments won't align/quantify properly.
+
+What to Use for Salmon
+1.
+Generate a matching transcript FASTA from your genome FASTA + GTF
+Extract the spliced transcript sequences directly from the same genome FASTA (genome.fa / .fna) and GTF (annotation.gtf) used by STAR. For example, using gffread:
+
+Bash
+
+
+gffread -w transcripts.fa -g ReferenceGenome/genome.fa ReferenceGenome/annotation.gtf
+Verification: transcripts.fa is created and non-empty, and the IDs after > match the SN: names in Aligned.toTranscriptome.out.bam.

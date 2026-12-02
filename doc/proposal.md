@@ -18,11 +18,11 @@ Experiment Accession: PRJNA799360
 
 Sample 1 Accession: SAMN25159909 
 
-SRX13866644
+SRR17703590
 
 Sample 2 Accession: SAMN25159907  
 
-SRX13866635
+SRR17703599
 
 I will be working with raw reads from a RNA-seq data set. This RNA data set was dervied from a tomato infected with Meloidogyne incognita, commonly known as root-knot nematode. Sample 1 consists of a tomato that has not been infected, or the control. Sample 2 represents RNA sequencing data of roots that have been infected. Both of these were taken 7 days after inoculation of the nematodes. For my project in graduate school, I will be working with Meloidogyne incognita and I wanted to have practice working with this data. This data is paired end Illumina NextSeq 500 RNA-seq reads. For sample 1 there are 4.3 gigabases, and the size of the file is 1.4 Gb. For sample 2, there are 4.0 gigabases, the size of the file is 1.4 Gb. This data was published on 2023-02-01.
 

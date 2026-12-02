@@ -85,6 +85,23 @@ gunzip data/sample_1.fastq.gz
 gunzip data/sample_2.fastq.gz
 ```
 
+#### Note: To map transcriptome coordinates, I will use star align. However, these files need to be split into forward and reverse reads. To accomplish this, these next steps need to be taken. Make sure to have backup data that will not be modified. Transcriptome alignments need to be made for Salmon Quantification Steps.
+
+```bash
+# Need to Load a Toolkit in Order to Split SRA Files Into Forward and Reverse Reads
+module spider sratoolkit
+module load sratoolkit/3.0.2
+```
+
+```bash
+#This Tool Allows Direct Extraction From SRA
+mkdir reads
+#Sample 1
+fasterq-dump --split-files SRR17703590 -O reads/ -t $TMPDIR -e 4
+#Sample 2
+fasterq-dump --split-files SRR17703599 -O reads/ -t $TMPDIR -e 4
+```
+
 ```bash
 #Create Star Alignment for Sample 1
 sbatch scripts/staralign.sh
