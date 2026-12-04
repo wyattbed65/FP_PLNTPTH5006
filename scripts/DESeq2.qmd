@@ -1,0 +1,116 @@
+## Count Tables
+```{r}
+#Install Package To Make Gene Count Tables
+install.packages("BiocManager")
+BiocManager::install("tximport")
+```
+
+```{r}
+#Use Libraries in BiocManager
+library(tximport)
+```
+ ```{r}
+#This is the Transcript Database Used For Salmon Quantification Tables
+ lines <- readLines("/fs/ess/PAS3493/people/wyattbed65/FP/ReferenceGenome/rna.fna")
+headers <- sub("^>", "", lines[grepl("^>", lines)])
+
+# This Command Will Effectively Extract Transcript IDs (Commands Deletes Headers Except for The Transcript IDs)
+tx_id <- sub(" .*", "", headers)
+
+# This Command Will Effectively Extract Gene IDs, and Will Delete Headers
+gene_id <- sub(".*\\(([^()]+)\\),.*", "\\1", headers)
+
+# This Command Will Rename The Data
+tx2gene <- data.frame(
+  TXNAME = tx_id,
+  GENEID = gene_id,
+  stringsAsFactors = FALSE
+)
+```
+
+```{r}
+#Subfolders Names Pointing to Each Sample
+samples <- c("Sample1", "Sample2")
+#Point to The File Path In Which the Salmon Quantification Tables Are Located
+files <- file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant", samples, "quant.sf")
+#This Will Name the File Paths 
+names(files) <- samples
+#Checks to See If All PAths Exist
+all(file.exists(files))
+```
+```{r}
+#Creating Gene Count Tables
+txi <- tximport(
+  files, 
+  type = "salmon", 
+  tx2gene = tx2gene, 
+  ignoreTxVersion = FALSE
+)
+```
+```{r}
+#Renaming Gene Counts
+gene_counts <- txi$counts
+```
+
+## Differential Expression Analysis
+
+```{r}
+#Installing DESeq2 Package
+install.packages("BiocManager")
+BiocManager::install("DESeq2")
+#Installing TidyVerse
+install.packages("tidyverse")
+install.packages("here")
+```
+```{r}
+#Load Libraries
+library(DESeq2)
+library(here)
+library(tidyverse)
+```
+
+## Download Meta Data From SRA
+
+### Note: This Step Must Be Done Using the Mac Terminal App. This Step Is Done Using Mac Computer Commands. The Names of the Files Are Also Subject to Change Based on User Preference
+
+```bash
+#Metadata For Experiment
+scp ~/Desktop/PLNTPTH5006/SraRunTable.csv wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/metadata
+```
+
+```{r}
+#Saving Meta Data Tables
+metadata_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/metadata/SraRunTable.csv")
+```
+
+```{r}
+#Establishes Output Directory, Differential Results File, And a Differential Data Set
+outdir <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2")
+res_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/res")
+dds_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/dds")
+```
+```{r}
+#Sort The Meta Data Into Readible Data Frame
+meta_raw <- read_tsv(metadata_file)
+#Read Gene Count Table
+head(gene_counts)
+#Creating an Integer Matrix, Rounding the Decimals
+count_mat <- round(as.matrix(gene_counts))
+#Building Metadata Which Matches Gene_Count Tables
+coldata <- data.frame(
+  condition = factor(c("control", "infected")),
+  row.names = colnames(count_mat))
+#Verify Order Matches
+all(rownames(coldata) == colnames(count_mat))
+# Set Baseline Reference Group
+coldata$condition <- relevel(coldata$condition, ref = "control")
+# 3. Create DEseq2 Data Set
+dds <- DESeqDataSetFromMatrix(
+  countData = count_mat,
+  colData = coldata,
+  design = ~ condition
+)
+
+```
+
+
