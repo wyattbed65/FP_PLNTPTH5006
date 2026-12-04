@@ -194,3 +194,321 @@ Bash
 
 gffread -w transcripts.fa -g ReferenceGenome/genome.fa ReferenceGenome/annotation.gtf
 Verification: transcripts.fa is created and non-empty, and the IDs after > match the SN: names in Aligned.toTranscriptome.out.bam.
+
+**Prompt**
+i have salmon quant tables, how do i make it into count tables using R, should i make a gene count table?
+
+**Response**
+
+Step-by-Step R Workflow with tximport
+
+
+1. Map Transcript IDs to Gene IDs (tx2gene)
+
+tximport needs a two-column data frame linking every transcript ID in your quant.sf files to its corresponding gene ID. Build this using the exact same GTF/GFF annotation file used to generate your transcriptome/index:
+r
+library(txdbmaker) # Or GenomicFeatures on older Bioconductor versions
+library(AnnotationDbi)
+
+# Create a transcript database from your GTF file
+txdb <- makeTxDbFromGFF("path/to/your_annotation.gtf")
+
+# Extract transcript-to-gene mapping (Column 1 = TXNAME, Column 2 = GENEID)
+k <- keys(txdb, keytype = "TXNAME")
+tx2gene <- select(txdb, keys = k, columns = "GENEID", keytype = "TXNAME")
+
+
+2. Point to Your quant.sf Files
+
+Create a named character vector pointing to each sample's quant.sf file:
+r
+# Example assuming each sample has its own folder inside "salmon_quants/"
+samples <- c("sample1", "sample2", "sample3", "sample4")
+files <- file.path("salmon_quants", samples, "quant.sf")
+names(files) <- samples
+
+# Verify all paths exist before running
+all(file.exists(files))
+
+
+3. Run tximport to Generate the Count Table
+
+r
+library(tximport)
+
+txi <- tximport(
+  files, 
+  type = "salmon", 
+  tx2gene = tx2gene,
+  ignoreTxVersion = TRUE # Set to FALSE if versions match exactly
+)
+
+# Extract the gene-level count matrix
+gene_counts <- txi$counts
+head(gene_counts)
+
+
+how do i save a count table in R
+
+The best way to save a count table in R depends on whether you want to open it in another program (like Excel) or reload it directly back into R later.
+Because count tables use gene or transcript IDs as row names, make sure to preserve row names when exporting.
+
+1. Save as a CSV or TSV (For Excel, Python, or sharing)
+
+Use write.csv() for comma-separated files or write.table() for tab-separated files.
+r
+# Save as CSV (keeps gene IDs in the first column)
+write.csv(count_table, file = "count_table.csv", row.names = TRUE)
+
+# Save as TSV (tab-separated, often preferred in bioinformatics)
+write.table(count_table, file = "count_table.tsv", sep = "\t", quote = FALSE, row.names = TRUE)
+Use code with caution.
+(Note: When opening a CSV saved with row.names = TRUE in Excel, the header row will be shifted one column to the left because the row-name column has no header. To avoid that, convert row names into a proper column first using tibble::rownames_to_column(as.data.frame(count_table), "gene_id").)
+
+2. Save as an .rds file (Best for reloading into R)
+
+If you only plan to use the table in future R scripts, saveRDS() is faster, takes up less space, and preserves the exact matrix/data frame structure and row names without formatting issues.
+r
+# Save the object
+saveRDS(count_table, file = "count_table.rds")
+
+# Reload it later in another script
+count_table <- readRDS("count_table.rds")
+Use code with caution.
+
+Extracting the table first (if needed)
+
+If your counts are still inside a tximport or DESeq2 object, extract the matrix before saving:
+• From tximport: count_table <- txi$counts
+• From DESeq2 (raw counts): count_table <- counts(dds, normalized = FALSE)
+• From DESeq2 (normalized counts): count_table <- counts(dds, normalized = TRUE)
+Let me know:
+• What object type your counts are currently stored in (e.g., matrix, tximport output, DESeqDataSet)
+• How you plan to use the file next (e.g., reloading in R, viewing in Excel, uploading to a web tool)
+I can give you the exact snippet to format and export it cleanly.
+Try without personalization
+        
+       
+where does the file go if i use write.csv
+
+When you provide just a file name (like "count_table.csv"), write.csv() saves the file directly into your current working directory.
+
+How to find where that is
+
+Run this command in your R console to print the exact folder path:
+r
+getwd()
+Use code with caution.
+
+How to save it somewhere else
+
+You have two options if you want the file in a different folder:
+1. Include the full file path directly in the file argument:r
+write.csv(count_table, file = "/users/yourname/project_folder/count_table.csv", row.names = TRUE)
+Use code with caution.
+2. Change your working directory before saving using setwd():r
+setwd("/users/yourname/project_folder")
+write.csv(count_table, file = "count_table.csv", row.names = TRUE)
+Use code with caution.
+(Note: If you are running R on a high-performance computing cluster like OSC, your default working directory is usually your /users/... home directory or whichever folder you were in when you launched R or submitted your batch job.)
+Are you running R locally in RStudio or on a computing cluster/terminal? Let me know if you need help moving the file to a specific folder or downloading it to your computer.
+meta_raw <- read_csv(metadata_file)
+counts_raw <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv"))
+#Read Gene Count Table
+head(gene_counts)
+#Creating an Integer Matrix, Rounding the Decimals
+count_mat <- round(as.matrix(gene_counts))
+#Building Metadata Which Matches Gene_Count Tables
+coldata <- data.frame(
+ condition = factor(c("1", "2")),
+ row.names = colnames(count_mat))
+#Verify Order Matches
+all(rownames(coldata) == colnames(count_mat))
+Because write.csv() leaves the row-names header blank, read_csv() imported your gene IDs as a regular text column named column0.
+If you pass that table directly into as.matrix(), R will convert all your numbers into text strings, causing round() to fail with a non-numeric argument error.
+
+Fixed R Code
+
+Move column0 into the row names first so that only the numeric sample columns remain in the matrix:
+r
+library(tidyverse)
+library(here)
+
+# 1. Read the CSV
+counts_raw <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv"))
+
+# 2. Move 'column0' to row names and remove it as a data column
+gene_counts <- counts_raw %>%
+  column_to_rownames(var = "column0")
+
+# 3. Convert to a numeric matrix and round decimals to integers
+count_mat <- round(as.matrix(gene_counts))
+
+# Check the result
+head(count_mat)
+Use code with caution.
+
+Two Quick Things to Watch in Your Next Steps
+
+1. Variable name: Your original snippet read the file into counts_raw but called head(gene_counts) without creating gene_counts first. The code above fixes that link.
+2. coldata length: In your snippet, condition = factor(c("1", "2")) assumes you only have 2 samples (Sample1 and Sample2). If you have more samples, update that vector or pull the condition column directly from meta_raw so the row count matches ncol(count_mat).
+If you share how many samples you have and the column names in meta_raw, I can help you write the exact code to align coldata with count_mat for DESeq2.
+
+the picture is what my counts look like
+
+Your screenshot shows that column0 contains your gene IDs as text (VARCHAR) while Sample1 and Sample2 contain decimal counts (DOUBLE), which means you just need to move column0 into the row names before rounding.
+Here is your exact script updated to work with the table structure shown in your image:
+r
+library(tidyverse)
+library(here)
+library(DESeq2)
+
+# 1. Read the count table and move 'column0' (gene IDs) into row names
+gene_counts <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv")) %>%
+  column_to_rownames(var = "column0")
+
+# Check the cleaned table (only Sample1, Sample2, etc. should remain as columns)
+head(gene_counts)
+
+# 2. Convert the numeric Sample columns to an integer matrix
+count_mat <- round(as.matrix(gene_counts))
+
+# 3. Build metadata matching the exact number of Sample columns
+# Note: Make sure the length of condition matches ncol(count_mat)
+coldata <- data.frame(
+  condition = factor(c("1", "2")),
+  row.names = colnames(count_mat)
+)
+
+# 4. Verify sample names match in the exact same order (must return TRUE)
+all(rownames(coldata) == colnames(count_mat))
+Use code with caution.
+
+Key Details Based on Your Table
+
+• Decimal counts (691.41, 1787.46, etc.): These look like estimated counts from a tool like Salmon or tximport. Rounding them with round() is the right approach when feeding a CSV matrix into DESeqDataSetFromMatrix().
+• Sample count warning: If your table has more columns to the right of Sample2 (such as Sample3, Sample4), condition = factor(c("1", "2")) will throw a row-count mismatch error. You will also need at least two replicates per condition for DESeq2 to estimate dispersion and run differential expression.
+If you tell me:
+• How many Sample columns are in your count table
+• The columns and rows inside meta_raw
+I can help you link meta_raw directly to coldata and set up your DESeqDataSetFromMatrix() command.
+
+Error in `column_to_rownames()`:
+! Can't find column `column0` in `.data`.
+
+Show Traceback
+
+The database viewer in your screenshot labels unnamed columns as column0, but read_csv() automatically names that blank first column ...1 when loading the file into R.
+Replace "column0" with "...1" (or use column position 1):
+r
+# Option 1: Use column position 1 (works regardless of what R names the blank header)
+gene_counts <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv")) %>%
+  column_to_rownames(var = colnames(.)[1])
+
+# Option 2: Use the exact name read_csv() assigns ("...1")
+gene_counts <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv")) %>%
+  column_to_rownames(var = "...1")
+Use code with caution.
+Alternative using base R:
+If you use read.csv() instead of read_csv(), you can set row.names = 1 directly during import:
+r
+gene_counts <- read.csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/count_table.csv"), row.names = 1)
+Use code with caution.
+If you run into any issues building coldata or running DESeqDataSetFromMatrix(), share the output of colnames(gene_counts) and head(meta_raw) so I can help match them up.
+
+condition = factor(c("1", "2")), the new labels are sample 1 and 2, should i change the factors into this?
+
+No, condition should represent your experimental groups (like "Control" and "Treated"), not the individual sample names ("Sample1" and "Sample2").
+In DESeq2, sample names and experimental conditions serve two different roles in coldata:
+• Row names (row.names = colnames(count_mat)): This already holds your unique sample IDs (Sample1, Sample2, etc.) so DESeq2 can match each column of counts to its metadata row.
+• condition column: This groups samples together by treatment, genotype, or time point so DESeq2 knows which groups to compare.
+
+What coldata should look like
+
+If Sample1 and Sample2 are in different groups (for example, Group 1 vs. Group 2, or Control vs. Treated), your table should look like this:
+
+(Row Name)	condition
+Sample1	Control (or "1")
+Sample2	Treated (or "2")
+
+(Note: If you give every sample a unique condition like "Sample1" and "Sample2", DESeq2 will think you have zero biological replicates and will throw an error when trying to estimate variance.)
+
+Quick Check on Your Sample Count
+
+If your count table has more than 2 samples (e.g., Sample1, Sample2, Sample3, Sample4), hardcoding c("1", "2") will fail because coldata must have the exact same number of rows as count_mat has columns. Since you already loaded meta_raw, it is usually safer to pull the condition column directly from meta_raw rather than typing it manually.
+If you paste the output of colnames(count_mat) and meta_raw, I can give you the exact code to build coldata automatically without hardcoding the labels.
+
+how come when i save the res table, it does not show log2fold change
+
+
+
+res is a DESeqResults object, not a plain data frame. When you export it or convert it improperly, the column name or row IDs can shift, get dropped, or look confusing depending on how you save and open it.
+
+1. Save res as a data.frame with gene IDs as a column
+Most file writers (write.csv(), write_csv(), write_tsv()) expect a data.frame or tibble rather than a DESeqResults object. Also, write_csv() drops row names by default, so move the gene IDs into an explicit column first:
+
+R
+
+
+res_df <- as.data.frame(res) |>
+  rownames_to_column(var = "gene_id")
+
+write_csv(res_df, file.path(outdir, "deseq2_results.csv"))
+
+dds <- DESeqDataSetFromMatrix(
+
+  countData = count_mat,
+
+  colData = coldata,
+
+  design = ~ condition
+
+)
+
+#Finding log2fold Change For Each Gene
+
+dds <- estimateSizeFactors(dds)
+
+
+
+
+estimateSizeFactors(dds) computes sample normalization factors so differences in sequencing depth do not skew fold changes. Since you have 1 sample per group (Sample1 and Sample2), continue by setting a placeholder dispersion and running nbinomWaldTest() to get log2FoldChange and p-values.
+
+1. Set dispersion and run the Wald test
+R
+
+
+# If estimateSizeFactors(dds) failed on zero/sparse counts, run:
+# dds <- estimateSizeFactors(dds, type = "poscounts")
+
+# Exploratory workaround ONLY when there are no biological replicates (0 within-group df)
+dispersions(dds) <- rep(0.1, nrow(dds))
+
+# Fit negative binomial model and test condition difference
+dds <- nbinomWaldTest(dds)
+2. Extract log2FoldChange, pvalue, and padj
+Check levels(dds$condition) first so the group names in contrast match your exact factor levels:
+
+R
+
+
+levels(dds$condition)
+
+res <- results(
+  dds,
+  contrast = c("condition", "experiment", "control")
+)
+
+# Inspect log2 fold changes and p-values
+head(res[, c("log2FoldChange", "pvalue", "padj")])
+3. Quick check on your results
+Sign of log2FoldChange: Positive values indicate higher normalized counts in "experiment" relative to "control"; negative values indicate lower counts in "experiment".
+
+1-vs-1 limitation: Because each condition has only one sample, dispersion is assumed (0.1) rather than estimated from replicate variance, so treat p-values and padj as exploratory only.
+
+If estimateSizeFactors(dds), nbinomWaldTest(dds), or results() gives an error, paste the exact error message here.
+
+
+
+
+
