@@ -13,13 +13,17 @@ RNA-seq of roots of Solanum lycopersicum control group compared to galls induced
 
 Experiment Accession: PRJNA799360
 
-Sample 1 Accession: SAMN25159909 
+Sample 1 Accession: SRR17703590
+
+Sample 2 Accession: SRR17703591
+
+Sample 3 Accession: SRR17703592
 
 RNA-seq of galls of Solanum lycopersicum induced by Meloidogyne incognita 7 days post infection
 
-Experiment Accession: PRJNA799360
+Sample 4 Accession: SRR17703599 
 
-Sample 2 Accession: SAMN25159907 
+Sample 5 Accession: SRR17703596
 
-
+Sample 6 Accession: SRR17703600
 
