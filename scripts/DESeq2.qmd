@@ -11,7 +11,7 @@ library(tximport)
 ```
  ```{r}
 #This is the Transcript Database Used For Salmon Quantification Tables
- lines <- readLines("/fs/ess/PAS3493/people/wyattbed65/FP/ReferenceGenome/rna.fna")
+ lines <- readLines("/fs/ess/PAS3493/people/wyattbed65/FP/doc/ReferenceGenome/rna.fna")
 headers <- sub("^>", "", lines[grepl("^>", lines)])
 
 # This Command Will Effectively Extract Transcript IDs (Commands Deletes Headers Except for The Transcript IDs)
@@ -30,7 +30,7 @@ tx2gene <- data.frame(
 
 ```{r}
 #Subfolders Names Pointing to Each Sample
-samples <- c("Sample1", "Sample2")
+samples <- c("Sample1", "Sample2", "Sample3", "Sample4", "Sample5", "Sample6")
 #Point to The File Path In Which the Salmon Quantification Tables Are Located
 files <- file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant", samples, "quant.sf")
 #This Will Name the File Paths 
