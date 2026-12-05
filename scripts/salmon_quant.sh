@@ -10,21 +10,24 @@ set -euo pipefail
 
 CONTAINER=oras://community.wave.seqera.io/library/salmon:2.12.0--380dc7a003260909
 
-#Make Directory If Not Present
+#Listing Samples
 
-mkdir -p results/Salmon/Quant/Sample1
+SAMPLE=(S1 S2 S3 S4 S5 S6)
 
 #Code
 
+for SAMPLE in "${SAMPLE[@]}"; do
+
 echo Start Salmon Quant
 
+mkdir -p results/Salmon/Quant/"$SAMPLE"
 apptainer exec $CONTAINER salmon quant \
     --index results/Salmon/Index \
     --libType A \
-    --mates1 reads/SRR17703590_1.fastq \
-    --mates2 reads/SRR17703590_2.fastq \
+    --mates1 results/TrimGalore/"$SAMPLE"_1_val_1.fq \
+    --mates2 results/TrimGalore/"$SAMPLE"_2_val_2.fq \
     --threads 8 \
-    --output results/Salmon/Quant/Sample1
+    --output results/Salmon/Quant/"$SAMPLE"
 
 #libTYPE A: The software will infer the sequencing library type for the data
 #index: This is for the reference transcriptome Fasta File
@@ -32,3 +35,5 @@ apptainer exec $CONTAINER salmon quant \
 #output: Where I want the results to go
 
 echo End Salmon Quant
+
+done

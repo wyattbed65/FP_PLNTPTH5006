@@ -4,7 +4,7 @@
 
 ### Steps For Salmon Index
 
-#### Note: Before Beginning Salmon Index, A Transcript FASTA File Must Be Downloaded From the Same Reference Webiste That Was Used in The Star Alignment Steps. This Will Be Done Using Mac Terminal and Mac Commands
+#### Note: Before Beginning Salmon Index, A Transcript FASTA File Must Be Downloaded From the Reference Website Listed in the Proposal Markdown File. This Will Be Done Using Mac Terminal and Mac Commands
 
 ```bash
 #Downloading Transcript Data into OSC
@@ -34,20 +34,15 @@ unzip -j ReferenceGenome/tomato_transcripts.zip "ncbi_dataset/data/GCF_036512215
 ```
 ```bash
 #Creating Salmon Index
-sbatch scripts/salmon_index.sh ReferenceGenome/rna.fna results/Salmon/Index
+sbatch scripts/salmon_index.sh doc/ReferenceGenome/rna.fna results/Salmon/Index
 ```
 
 
 ### Steps For Salmon Quantification
 
+#### Note: We use The Files Generated From TrimGalore For This Step
+
 
 ```bash
-#Run Salmon Quantification For Sample 1
-sbatch scripts/salmon_quant.sh
-```
-
-```bash
-#Run Salmon Quantification for Sample 2
-sbatch scripts/salmonquant2.sh
-```
+sbatch scripts/salmon_quant.sh 
 

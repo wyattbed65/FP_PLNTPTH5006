@@ -12,8 +12,9 @@ CONTAINER=oras://community.wave.seqera.io/library/trim-galore:2.6.0--0e9c0efe356
 
 #Variables
 
-fastq=$1
-outdir=$2
+r1=$1
+r2=$2
+outdir=$3
 
 #Make directory if not present
 
@@ -23,6 +24,6 @@ mkdir -p "$outdir"
 
 echo Start TrimGalore
 
-apptainer exec $CONTAINER trim_galore --fastqc "$fastq" --output_dir "$outdir"
+apptainer exec $CONTAINER trim_galore --fastqc --paired "$r1" "$r2" --output_dir "$outdir"
 
 echo End TrimGalore

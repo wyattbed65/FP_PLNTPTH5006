@@ -1,12 +1,11 @@
 #!/bin/bash
-#SBATCH --account=PAS2880
+#SBATCH --account=PAS3493
 #SBATCH --cpus-per-task=8
 #SBATCH --time=30
 #SBATCH --mail-type=FAIL
-#SBATCH --output=slurm-starmultiqc-%j.out
+#SBATCH --output=slurm-salmonmultiqc-%j.out
 set -euo pipefail
 
-#Note: I used PAS2880 instead of PAS3493 for this batch job.
 
 #CONTAINER
 
@@ -14,7 +13,7 @@ CONTAINER=oras://community.wave.seqera.io/library/multiqc:1.35--562c547b518ebe20
 
 #Variables
 
-star=$1
+salmon=$1
 outdir=$2
 
 #Make directory If Not Already Made
@@ -25,6 +24,6 @@ mkdir -p "$2"
 
 echo Start MultiQC
 
-apptainer exec $CONTAINER multiqc "$star" --outdir "$outdir"
+apptainer exec $CONTAINER multiqc "$salmon" --outdir "$outdir"
 
 echo End MultiQC

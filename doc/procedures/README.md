@@ -4,12 +4,10 @@
 
 2.) MultiQC.md
 
-3.) Star.md
+3.) Salmon.md
 
-4.) StarMultiQC.md
+4.) SalmonMultiQC.md
 
-5.) Salmon.md
+5.) DEseq2.md
 
-6.) DEseq2.md
-
-7.) clusterProfiler.md
+6.) clusterProfiler.md

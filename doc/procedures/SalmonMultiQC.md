@@ -2,6 +2,6 @@
 
 ```bash
 #Create MultiQC Using Star Alignments
-sbatch scripts/starmultiqc.sh results/Star results/StarMultiQC
+sbatch scripts/salmonmultiqc.sh results/Salmon/Quant results/SalmonMultiQC
 ```
 

@@ -510,5 +510,61 @@ If estimateSizeFactors(dds), nbinomWaldTest(dds), or results() gives an error, p
 
 
 
+#Listing Samples
 
+ 
+
+SAMPLE=(S1 S2 S3 S4 S5 S6)
+
+ 
+
+#Code
+
+ 
+
+for SAMPLE in "$SAMPLE"; do
+
+ 
+
+echo Start Salmon Quant
+
+ 
+
+mkdir -p results/Salmon/Quant/"$SAMPLE"
+
+apptainer exec $CONTAINER salmon quant \
+
+    --index results/Salmon/Index \
+
+    --libType A \
+
+    --mates1 results/TrimGalore/"$SAMPLE"_1_val_1.fq \
+
+    --mates2 results/TrimGalore/"$SAMPLE"_2_val_1.fq \
+
+    --threads 8 \
+
+    --output results/Salmon/Quant/"$SAMPLE"
+
+ 
+
+#libTYPE A: The software will infer the sequencing library type for the data
+
+#index: This is for the reference transcriptome Fasta File
+
+#mates 1 and 2: This is R1 and R2 of Sample 1. 
+
+#output: Where I want the results to go
+
+ 
+
+echo End Salmon Quant what is wrong with this script
+
+
+
+
+Four things are wrong with this snippet:
+
+1.
+Looping over "$SAMPLE" instead of "${SAMPLE[@]}": Writing "$SAMPLE" only grabs the first element (S1) of the array instead of looping through all six samples. Use "${SAMPLE[@]}" so Bash expands every item in the list.
 

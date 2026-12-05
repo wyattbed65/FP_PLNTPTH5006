@@ -14,16 +14,60 @@ scp ~/Desktop/PLNTPTH5006/sample_1.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3
 #Sample 2
 
 scp ~/Desktop/PLNTPTH5006/sample_2.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
+
+#Sample 3
+scp ~/Desktop/PLNTPTH5006/sample_3.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
+
+#Sample 4
+scp ~/Desktop/PLNTPTH5006/sample_4.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
+
+#Sample 5
+scp ~/Desktop/PLNTPTH5006/sample_5.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
+
+#Sample 6
+scp ~/Desktop/PLNTPTH5006/sample_6.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
+```
+
+#### Note: To complete all steps,these files need to be split into forward and reverse reads. To accomplish this, these next steps need to be taken. Make sure to have backup data that will not be modified. Transcriptome alignments need to be made for Salmon Quantification Steps.
+
+```bash
+# Need to Load a Toolkit in Order to Split SRA Files Into Forward and Reverse Reads
+module spider sratoolkit
+module load sratoolkit/3.0.2
+```
+
+```bash
+#This Tool Allows Direct Extraction From SRA
+mkdir reads
+#Sample 1
+fasterq-dump --split-files SRR17703590 -O data/reads/1 -t $TMPDIR -e 4
+#Sample 2
+fasterq-dump --split-files SRR17703591 -O data/reads/2 -t $TMPDIR -e 4
+#Sample 3
+fasterq-dump --split-files SRR17703592 -O data/reads/3 -t $TMPDIR -e 4
+#Sample 4
+fasterq-dump --split-files SRR17703599 -O data/reads/4 -t $TMPDIR -e 4
+#Sample 5
+fasterq-dump --split-files SRR17703596 -O data/reads/5 -t $TMPDIR -e 4
+#Sample 6
+fasterq-dump --split-files SRR17703600 -O data/reads/6 -t $TMPDIR -e 4
 ```
 ### **TrimGalore Steps**
 
-#### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. The directory for the output results/TrimGalore was created prior to running the code, using command mkdir TrimGalore while being in the results directory. A loop was not used as there are only two samples. The sbatch command will run a slurm batch job. 
+#### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. The directory for the output results/TrimGalore was created prior to running the code, using command mkdir TrimGalore while being in the results directory. Note, all files were renamed. 
 
 ```bash
-#Step 1: Perform TrimGalore on Sample 1
-sbatch scripts/trimgalore.sh data/sample_1.fastq.gz results/TrimGalore
-```
-```bash
-#Step 2: Perform TrimGalore on Sample 2
-sbatch scripts/trimgalore.sh data/sample_2.fastq.gz results/TrimGalore
+#Perform TrimGalore on Sample 1
+sbatch scripts/trimgalore.sh data/reads/1/S1_1.fastq data/reads/1/S1_2.fastq results/TrimGalore
+#Perform TrimGalore on Sample 2
+sbatch scripts/trimgalore.sh data/reads/2/S2_1.fastq data/reads/2/S2_2.fastq results/TrimGalore
+#Perform TrimGalore on Sample 3
+sbatch scripts/trimgalore.sh data/reads/3/S3_1.fastq data/reads/3/S3_2.fastq results/TrimGalore
+#Perform TrimGalore on Sample 4
+sbatch scripts/trimgalore.sh data/reads/4/S4_1.fastq data/reads/4/S4_2.fastq results/TrimGalore
+#Perform TrimGalore on Sample 5
+sbatch scripts/trimgalore.sh data/reads/5/S5_1.fastq data/reads/5/S5_2.fastq results/TrimGalore
+#Exceeds Download Limit
+#Perform TrimGalore on Sample 6
+sbatch scripts/trimgalore.sh data/reads/6/S6_1.fastq data/reads/6/S6_2.fastq results/TrimGalore
 ```
