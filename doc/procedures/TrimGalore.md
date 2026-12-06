@@ -4,7 +4,7 @@
 
 ### **Steps to Download Public Data Into OSC**
 
-#### Note: This Step Must Be Done Using the Mac Terminal App. This Step Is Done Using Mac Computer Commands. The Names of the Files Are Also Subject to Change Based on User Preference
+#### Note: This Step Must Be Done Using the Mac Terminal App. This Step Is Done Using Mac Computer Commands. The Names of the Files Are Also Subject to Change Based on User Preference. The Path (Up to /FP) Will Be Customized For the User. DO NOT USE /fs/ess/PAS3493/people/wyattbed65/ for replication.
 
 ```bash
 #Sample 1: All Samples Located on Mac Computer Desktop in a Folder Named PLNTPTH5006
@@ -38,7 +38,7 @@ module load sratoolkit/3.0.2
 
 ```bash
 #This Tool Allows Direct Extraction From SRA
-mkdir reads
+mkdir data/reads/(one for each sample)
 #Sample 1
 fasterq-dump --split-files SRR17703590 -O data/reads/1 -t $TMPDIR -e 4
 #Sample 2
@@ -57,6 +57,8 @@ fasterq-dump --split-files SRR17703600 -O data/reads/6 -t $TMPDIR -e 4
 #### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. Note, all forward reads are named S1 (or whatever number sample they are) followed by _1, while the reverse reads are followed by _2. 
 
 ```bash
+#Make Directory
+mkdir data
 #Perform TrimGalore on Sample 1
 sbatch scripts/trimgalore.sh data/reads/1/S1_1.fastq data/reads/1/S1_2.fastq results/TrimGalore
 #Perform TrimGalore on Sample 2

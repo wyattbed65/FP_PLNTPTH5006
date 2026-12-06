@@ -25,7 +25,9 @@ Sample 5 Accession: SRR17703596
 
 Sample 6 Accession: SRR17703600
 
-Protocol: To recreate this project, procedures are listed in doc/procedures. The README.md file located in this directory lists the order that the user should complete the protocol documents in. They are listed in the following order. 
+Protocol: To recreate this project, procedures are listed in doc/procedures. The README.md file located in this directory lists the order that the user should complete the protocol documents in. They are listed in the following order. **However, the document protocol.md contains all steps for the experiment in order. The individual procedures are available in case the user wants to run a singular step or doesn't want to be overwhelmed.**
+
+**It Is Vital That All Steps Are Conducted in FP Working Directory**
 
 1.) TrimGalore.md
 
@@ -35,9 +37,9 @@ Protocol: To recreate this project, procedures are listed in doc/procedures. The
 
 4.) SalmonMultiQC.md
 
-5.) DEseq2.md
+5.) DEseq2.md (this is an explanation of steps found in DESeq2.qmd)
 
-6.) clusterProfiler.md
+6.) clusterProfiler.md (this is an explanation of steps found in clusterProfiler.qmd)
 
 Note, steps 5 and 6 are comleted using Positron. These steps will need to be completed in R. 
 

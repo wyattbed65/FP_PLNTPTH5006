@@ -35,9 +35,9 @@ org <- ah[["AH119847"]]
 
 ```{r}
 #Loading Up Regulated Genes
-up_genes <- read_csv("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/upregulated/upregulated.csv")
+up_genes <- read_csv("/results/DEseq2/upregulated/upregulated.csv")
 #Loading Down Regulated Genes
-down_genes <- read_csv("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/downregulated/downregulated.csv")
+down_genes <- read_csv("/results/DEseq2/downregulated/downregulated.csv")
 ```
 
 ```{r}
@@ -66,17 +66,21 @@ ego_down <- enrichGO(
   readable      = FALSE
 )
 ```
-
+```{r}
+#Creating Directories (Only Run Once)
+dir.create("/results/clusterProfiler/upregulated")
+dir.create("/results/clusterProfiler/downregulated")
+```
 ```{r}
 #Saving Up Regulated Genes to Directory
 write_csv(
   as.data.frame(ego_up),
-  file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/clusterProfiler/upregulated/up_goterm.csv")
+  file.path("/results/clusterProfiler/upregulated/up_goterm.csv")
 )
 #Saving Down Regulated to Directory
 write_csv(
   as.data.frame(ego_down),
-  file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/clusterProfiler/downregulated/down_goterm.csv")
+  file.path("/results/clusterProfiler/downregulated/down_goterm.csv")
 )
 ```
 ```{r}
