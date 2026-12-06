@@ -183,7 +183,7 @@ dir.create("/results/DEseq2/upregulated")
 dir.create("/results/DEseq2/res")
 ```
  ```{r}
-#This is the Transcript Database Used For Salmon Quantification Tables, We Will Use These Commands To Extract Headers, Or Trnacript and Gene IDs
+#This is the Transcript Database Used For Salmon Quantification Tables, We Will Use These Commands To Extract Headers, Or Transcript and Gene IDs
  lines <- readLines("/doc/ReferenceGenome/rna.fna")
 headers <- sub("^>", "", lines[grepl("^>", lines)])
 
@@ -193,7 +193,7 @@ tx_id <- sub(" .*", "", headers)
 # This Command Will Effectively Extract Gene IDs
 gene_id <- sub(".*\\(([^()]+)\\),.*", "\\1", headers)
 
-# This Command Will Match Transcript IDs to Genes IDs
+# This Command Will Match Transcript IDs to Genes IDs (Matches Format Required for DEseq2)
 tx2gene <- data.frame(
   TXNAME = tx_id,
   GENEID = gene_id,
@@ -221,7 +221,7 @@ names(files) <- samples
 all(file.exists(files))
 ```
 ```{r}
-#Creating Gene Count Tables
+#Creating Gene Count Tables (ignoreTxVersion = False Means That Genes that Have .1 and .2 Are Read Separatly)
 txi <- tximport(
   files, 
   type = "salmon", 
@@ -261,10 +261,10 @@ dds_file <- here("/results/DEseq2/dds/dds.rds")
 ```{r}
 #Reloading Count Tables
 counts_raw <- read_csv(here("/results/DEseq2/counts/count_table.csv"))
-#Moving Gene IDs Into A Separate Column So They Are Not Picked Up By DEseq2
+#Moving Gene IDs Into A Separate Column So They Are Not Picked Up By DEseq2 (Moves Frst Column Out of Data Cell to Become the Row Names)
 gene_count <- counts_raw |>
   column_to_rownames(var = "...1")
-#Creating an Integer Matrix, Rounding the Decimals (Moing From Double to Integer)
+#Creating an Integer Matrix, Rounding the Decimals (Moing From Double to Integer, DEseq2 Requires Whole Numbers (integers))
 count_mat <- round(as.matrix(gene_count))
 #Assigning Each Sample to Control or Experiment
 coldata <- data.frame(
@@ -274,7 +274,7 @@ coldata <- data.frame(
   row.names = colnames(count_mat))
 #Verify Order Matches
 all(rownames(coldata) == colnames(count_mat))
-#Creating DDS Data Set
+#Creating DDS Data Set (coldata= I framed each sample as control or experimental conditions, which is why design = ~condition is used as well)
 dds <- DESeqDataSetFromMatrix(
   countData = count_mat,
   colData = coldata,
@@ -292,7 +292,7 @@ res <- results(
   dds,
   contrast = c("condition", "Control", "Experiment")
 )
-#Saves Data in the Directory As a Data Frame
+#Saves Data in the Directory As a Data Frame (Second Command Takes Row Names, Moves It Into a New Column Called Gene)
 res_df <- as.data.frame(res) |>
   rownames_to_column(var = "gene")
 write_csv(res_df, file.path(res_file))
@@ -304,7 +304,7 @@ write_csv(res_df, file.path(res_file))
 #Load Libraries Needed
 library(dplyr)
 library(readr)
-#These Commands Will Filter Out Non-Significant Genes
+#These Commands Will Filter Out Non-Significant Genes (!is.na excludes reads that have N/A)
 significant_genes <- res_df |>
   filter(
     !is.na(padj),
