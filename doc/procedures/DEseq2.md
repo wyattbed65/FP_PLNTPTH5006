@@ -2,65 +2,10 @@
 
 # These Are The Steps That Need to Be Taken To Generate a Differential Expression Analysis
 
-## First, Count Tables Need to Be Generated Using Salmon Quantification Tables For Both Samples
+## These Steps Are Ran By Running Code Blocks Found in DESeq2.qmd. The following steps will occur by following the DESeq2 steps.
 
-```{r}
-#Install Package To Make Gene Count Tables
-install.packages("BiocManager")
-BiocManager::install("tximport")
-```
-### Library Command Used to Activate Installed Packages
+1.) First, count tables must be made using salmon quantification tables. This was accomplished using the tximport R package. Next, a code was run in order to pull only the gene and transcript IDs from the transcript reference genome. The next code block is pointing to all of the quantification tables, and assigning them each to a name. The tximport code was run, which generated count tables.
 
-```{r}
-#Use Libraries in BiocManager
-library(tximport)
-```
-### Commands Are Used to Map Transcripts to Gene Names
+2.) Next, the differential analysis was run. In the code block, the values should be made into integers. They are double values after quantification because they include decimals, however it requires integers. It is also required to move the row names (gene names) and not have it as a column, instead having it as a label. The conditions were set for the samples, as I labelled the control and experiment samples in which the differential expression could compare these samples as the experiment and control. Then, the resukts code block creates the table with the log2foldchange values as well as the padjusted.
 
- ```{r}
-#This is the Transcript Database Used For Salmon Quantification Tables
- lines <- readLines("/fs/ess/PAS3493/people/wyattbed65/FP/ReferenceGenome/rna.fna")
-headers <- sub("^>", "", lines[grepl("^>", lines)])
-
-# This Command Will Effectively Extract Transcript IDs (Commands Deletes Headers Except for The Transcript IDs)
-tx_id <- sub(" .*", "", headers)
-
-# This Command Will Effectively Extract Gene IDs, and Will Delete Headers
-gene_id <- sub(".*\\(([^()]+)\\),.*", "\\1", headers)
-
-# This Command Will Rename The Data
-tx2gene <- data.frame(
-  TXNAME = tx_id,
-  GENEID = gene_id,
-  stringsAsFactors = FALSE
-)
-```
-### These Commands Point to the Salmon Quantification Paths
-
-```{r}
-#Subfolders Names Pointing to Each Sample
-samples <- c("Sample1", "Sample2")
-#Point to The File Path In Which the Salmon Quantification Tables Are Located
-files <- file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant", samples, "quant.sf")
-#This Will Name the File Paths 
-names(files) <- samples
-#Checks to See If All PAths Exist
-all(file.exists(files))
-```
-### Creating Gene Count Tables
-
-```{r}
-#Creating Gene Count Tables
-txi <- tximport(
-  files, 
-  type = "salmon", 
-  tx2gene = tx2gene, 
-  ignoreTxVersion = FALSE
-)
-```
-```{r}
-#Renaming Gene Counts
-gene_counts <- txi$counts
-```
-
-## Second, Gene Count Tables Will Be Used in Order to Make Differential Expression Analysis
+3.) Finally, I sorted the table into significant upregulated and downregulated tables. The command !is.na will remove values that have N/A attached. Then, I remove values that have a p-adjusted over 0.05 (non-significant) and have a log2foldchange from -1 to 1. Then, I ran a code which seperates upregulated and downregulated genes. I will use these for Go-Term Analysis.

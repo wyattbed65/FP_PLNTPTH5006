@@ -570,26 +570,35 @@ Looping over "$SAMPLE" instead of "${SAMPLE[@]}": Writing "$SAMPLE" only grabs t
 
 first, I want to split my res file into upregulated and downregulated genes, while also eliminating reads with a log 2 fold change in -1 to 1 as well as changes that have a padjusted greater than 0.05
 
-To split res_df into upregulated and downregulated genes while removing non-significant hits (padj greater than 0.05 or missing) and small fold changes (log2FoldChange between -1 and 1 inclusive), filter res_df first and then split by the sign of log2FoldChange.
-Filter and Split res_df in R
-Assuming res_df has columns gene, log2FoldChange, and padj (created via as.data.frame(res) %>% rownames_to_column(var = "gene")):
-library(dplyr)
-library(readr)
+Warning message:
 
-# 1. Keep significant genes with |log2FoldChange| > 1 and padj <= 0.05
-sig_genes <- res_df %>%
-  filter(
-    !is.na(padj),
-    !is.na(log2FoldChange),
-    padj <= 0.05,
-    abs(log2FoldChange) > 1
-  )
+package ‘org.Sly.eg.db’ is not available for Bioconductor version '3.24'
 
-# 2. Split into upregulated and downregulated subsets
-up_genes <- sig_genes %>%
-  filter(log2FoldChange > 1) %>%
-  arrange(desc(log2FoldChange))
+ 
 
-down_genes <- sig_genes %>%
-  filter(log2FoldChange < -1) %>%
-  arrange(log2FoldChange)
+A version of this package for your version of R might be available elsewhere,
+
+see the ideas at
+
+https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages
+
+
+
+
+That happens because org.Sly.eg.db is not a standalone Bioconductor/CRAN package available via BiocManager::install() for Bioconductor 3.24.
+
+In the previous example, org.Sly.eg.db was only used as a variable name to store an object pulled from AnnotationHub—and even then, AnnotationHub does not always host a prebuilt OrgDb for Solanum lycopersicum.
+
+1. Check AnnotationHub Without Calling BiocManager::install("org.Sly.eg.db")
+If you run BiocManager::install("org.Sly.eg.db"), Bioconductor looks for a package by that exact name and warns that it is unavailable. Instead, query AnnotationHub directly:
+
+R
+
+
+library(AnnotationHub)
+
+ah <- AnnotationHub()
+query(ah, c("OrgDb", "Solanum lycopersicum"))
+If a matching OrgDb record appears in that search output, extract it with ah[["AH..."]] using the AH ID shown.
+
+If no OrgDb record is returned (very common for non-model or plant genomes), use enricher() with a custom GO annotation table instead of enrichGO().

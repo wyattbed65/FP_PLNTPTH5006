@@ -73,7 +73,7 @@ The output of the data will be a Go-Term Enrichment analysis, which is used to d
 
 7.) I will create count tables and use them to perform a differenital expression analysis using a downloaded R package (DEseq2).
 
-8.) I will then sort the genes from the differential expression analysis into those that are upregulated and downregulated, filtering out genes little change (log2fold -1 to 1) and genes that are non-signficant (p < 0.05) 
+8.) I will then sort the genes from the differential expression analysis into those that are upregulated and downregulated, filtering out genes little change (log2fold -1 to 1) and genes that are non-signficant (padjusted < 0.05) 
 
 9.) Using downloaded packages (such as clusterProfiler) I will use the sorted table and perform a Gene Enrichment Analysis to determine biological function of these genes.
 

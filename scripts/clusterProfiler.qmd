@@ -1,0 +1,16 @@
+## Steps For Go-Term Enrichment Analysis
+
+```{r}
+#Install Packages
+install.packages("BiocManager")
+BiocManager::install(c("clusterProfiler", "enrichplot", "AnnotationHub"))
+#Package Needed For clusterProfiler to Work
+install.packages("igraph", type = "source", repos = "https://cloud.r-project.org")
+```
+
+```{r}
+#Load Libraries
+library(clusterProfiler)
+library(enrichplot)
+library(AnnotationHub)
+```
