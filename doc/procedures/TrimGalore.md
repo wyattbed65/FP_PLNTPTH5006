@@ -7,7 +7,7 @@
 #### Note: This Step Must Be Done Using the Mac Terminal App. This Step Is Done Using Mac Computer Commands. The Names of the Files Are Also Subject to Change Based on User Preference
 
 ```bash
-#Sample 1: Located on Mac Computer Desktop in a Folder Named PLNTPTH5006
+#Sample 1: All Samples Located on Mac Computer Desktop in a Folder Named PLNTPTH5006
 
 scp ~/Desktop/PLNTPTH5006/sample_1.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
 
@@ -28,7 +28,7 @@ scp ~/Desktop/PLNTPTH5006/sample_5.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3
 scp ~/Desktop/PLNTPTH5006/sample_6.fastq.gz wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/data
 ```
 
-#### Note: To complete all steps,these files need to be split into forward and reverse reads. To accomplish this, these next steps need to be taken. Make sure to have backup data that will not be modified. Transcriptome alignments need to be made for Salmon Quantification Steps.
+#### Note: To complete all steps,these files need to be split into forward and reverse reads. To accomplish this, these next steps need to be taken. Make sure to have backup data that will not be modified just in case, which is what was generated in the previous step. Sample 5 is too large to be downloaded from SRA, but the reads that come from Sample 5 may be generated. This means there will be no backup data for Sample 5 though.
 
 ```bash
 # Need to Load a Toolkit in Order to Split SRA Files Into Forward and Reverse Reads
@@ -54,7 +54,7 @@ fasterq-dump --split-files SRR17703600 -O data/reads/6 -t $TMPDIR -e 4
 ```
 ### **TrimGalore Steps**
 
-#### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. The directory for the output results/TrimGalore was created prior to running the code, using command mkdir TrimGalore while being in the results directory. Note, all files were renamed. 
+#### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. Note, all forward reads are named S1 (or whatever number sample they are) followed by _1, while the reverse reads are followed by _2. 
 
 ```bash
 #Perform TrimGalore on Sample 1

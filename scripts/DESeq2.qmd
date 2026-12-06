@@ -1,3 +1,10 @@
+---
+title: "DEseq2 Protocol"
+format: html
+author: "Wyatt Bednar"
+date: 2026-12-06
+---
+
 ## Count Tables
 ```{r}
 #Install Package To Make Gene Count Tables
@@ -10,17 +17,17 @@ BiocManager::install("tximport")
 library(tximport)
 ```
  ```{r}
-#This is the Transcript Database Used For Salmon Quantification Tables
+#This is the Transcript Database Used For Salmon Quantification Tables, We Will Use These Commands To Extract Headers, Or Trnacript and Gene IDs
  lines <- readLines("/fs/ess/PAS3493/people/wyattbed65/FP/doc/ReferenceGenome/rna.fna")
 headers <- sub("^>", "", lines[grepl("^>", lines)])
 
-# This Command Will Effectively Extract Transcript IDs (Commands Deletes Headers Except for The Transcript IDs)
+# This Command Will Effectively Extract Transcript IDs 
 tx_id <- sub(" .*", "", headers)
 
-# This Command Will Effectively Extract Gene IDs, and Will Delete Headers
+# This Command Will Effectively Extract Gene IDs
 gene_id <- sub(".*\\(([^()]+)\\),.*", "\\1", headers)
 
-# This Command Will Rename The Data
+# This Command Will Match Transcript IDs to Genes IDs
 tx2gene <- data.frame(
   TXNAME = tx_id,
   GENEID = gene_id,
@@ -31,8 +38,17 @@ tx2gene <- data.frame(
 ```{r}
 #Subfolders Names Pointing to Each Sample
 samples <- c("Sample1", "Sample2", "Sample3", "Sample4", "Sample5", "Sample6")
-#Point to The File Path In Which the Salmon Quantification Tables Are Located
-files <- file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant", samples, "quant.sf")
+#Point To Each Quant Subdirectory
+sample_directory <- c(
+  Sample1 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S1",
+  Sample2 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S2",
+  Sample3 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S3",
+  Sample4 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S4",
+  Sample5 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S5",
+  Sample6 = "/fs/ess/PAS3493/people/wyattbed65/FP/results/Salmon/Quant/S6"
+)
+#Point to Each Salmon Quantification Table
+files <- file.path(sample_directory[samples], "quant.sf")
 #This Will Name the File Paths 
 names(files) <- samples
 #Checks to See If All PAths Exist
@@ -48,8 +64,10 @@ txi <- tximport(
 )
 ```
 ```{r}
-#Renaming Gene Counts
+#Renaming Gene Counts and Inlucing Only Counts In The New Table
 gene_counts <- txi$counts
+#Saving Count Table Into Directory
+write.csv(gene_counts, file = "/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/counts/count_table.csv", row.names = TRUE)
 ```
 
 ## Differential Expression Analysis
@@ -69,48 +87,76 @@ library(here)
 library(tidyverse)
 ```
 
-## Download Meta Data From SRA
-
-### Note: This Step Must Be Done Using the Mac Terminal App. This Step Is Done Using Mac Computer Commands. The Names of the Files Are Also Subject to Change Based on User Preference
-
-```bash
-#Metadata For Experiment
-scp ~/Desktop/PLNTPTH5006/SraRunTable.csv wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/metadata
-```
-
 ```{r}
-#Saving Meta Data Tables
-metadata_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/metadata/SraRunTable.csv")
-```
-
-```{r}
-#Establishes Output Directory, Differential Results File, And a Differential Data Set
-outdir <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2")
-res_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/res")
-dds_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/dds")
+#Establishes Differential Results Directories And a Differential Data Set Directories
+res_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/res/res.csv")
+dds_file <- here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/dds/dds.rds")
 ```
 ```{r}
-#Sort The Meta Data Into Readible Data Frame
-meta_raw <- read_tsv(metadata_file)
-#Read Gene Count Table
-head(gene_counts)
-#Creating an Integer Matrix, Rounding the Decimals
-count_mat <- round(as.matrix(gene_counts))
-#Building Metadata Which Matches Gene_Count Tables
+#Reloading Count Tables
+counts_raw <- read_csv(here("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/counts/count_table.csv"))
+#Moving Gene IDs Into A Separate Column So They Are Not Picked Up By DEseq2
+gene_count <- counts_raw |>
+  column_to_rownames(var = "...1")
+#Creating an Integer Matrix, Rounding the Decimals (Moing From Double to Integer)
+count_mat <- round(as.matrix(gene_count))
+#Assigning Each Sample to Control or Experiment
 coldata <- data.frame(
-  condition = factor(c("control", "infected")),
+  condition = factor(c("Control", "Control", "Control", "Experiment", "Experiment", "Experiment"),
+  levels = c("Control", "Experiment")
+  ),
   row.names = colnames(count_mat))
 #Verify Order Matches
 all(rownames(coldata) == colnames(count_mat))
-# Set Baseline Reference Group
-coldata$condition <- relevel(coldata$condition, ref = "control")
-# 3. Create DEseq2 Data Set
+#Creating DDS Data Set
 dds <- DESeqDataSetFromMatrix(
   countData = count_mat,
   colData = coldata,
   design = ~ condition
 )
+#Running DE Analysis
+dds <- DESeq(dds)
+#Saving dds File
+saveRDS(dds, file = dds_file)
+```
 
+```{r}
+#Saving Results
+res <- results(
+  dds,
+  contrast = c("condition", "Control", "Experiment")
+)
+#Saves Data in the Directory As a Data Frame
+res_df <- as.data.frame(res) |>
+  rownames_to_column(var = "gene")
+write_csv(res_df, file.path(res_file))
+```
+
+## Creating Different Tables Representing Upregulated and Downregulated Genes
+
+```{r}
+#Load Libraries Needed
+library(dplyr)
+library(readr)
+#These Commands Will Filter Out Non-Significant Genes
+significant_genes <- res_df |>
+  filter(
+    !is.na(padj),
+    !is.na(log2FoldChange),
+    padj <= 0.05,
+    abs(log2FoldChange) > 1
+  )
+#Seperating Up Regulated Genes
+up_reg <- significant_genes |>
+  filter(log2FoldChange >= 1)
+
+#Seperating Down Regulated Genes
+down_reg <- significant_genes |>
+  filter(log2FoldChange <= -1)
+#Saving Upregulated Genes In Directory
+write_csv(up_reg, file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/upregulated/upregulated.csv"))
+#Saving Downregulated Genes
+write_csv(down_reg, file.path("/fs/ess/PAS3493/people/wyattbed65/FP/results/DEseq2/downregulated/downregulated.csv"))
 ```
 
 

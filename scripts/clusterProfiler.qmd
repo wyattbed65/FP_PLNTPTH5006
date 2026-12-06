@@ -1,3 +1,11 @@
+---
+title: "clusterProfiler Protocol"
+format: html
+author: "Wyatt Bednar"
+date: 2026-12-06
+---
+
+
 ## Steps For Go-Term Enrichment Analysis
 
 ```{r}
@@ -46,7 +54,7 @@ ego_up <- enrichGO(
 )
 ```
 ```{r}
-#Run Down REgulated Genes Go Term Enrichment
+#Run Down Regulated Genes Go Term Enrichment
 ego_down <- enrichGO(
   gene          = down_genes$gene,
   OrgDb         = org,
@@ -72,7 +80,7 @@ write_csv(
 )
 ```
 ```{r}
-#Looking At Top Functions
+#Looking At Top Functions For Both Up and Down Regulated Genes
 library(ggplot2)
 #Dot Plot Formation Up Regulated
 dotplot(ego_up, showCategory = 15) +
