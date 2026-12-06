@@ -602,3 +602,108 @@ query(ah, c("OrgDb", "Solanum lycopersicum"))
 If a matching OrgDb record appears in that search output, extract it with ah[["AH..."]] using the AH ID shown.
 
 If no OrgDb record is returned (very common for non-model or plant genomes), use enricher() with a custom GO annotation table instead of enrichGO().
+
+colnames(up_genes)
+
+[1] "gene"           "baseMean"       "log2FoldChange" "lfcSE"          "stat"          
+
+[6] "pvalue"         "padj"          
+
+> head(up_genes)
+
+# A tibble: 6 × 7
+
+  gene   baseMean log2FoldChange lfcSE  stat        pvalue        padj
+
+  <chr>     <dbl>          <dbl> <dbl> <dbl>         <dbl>       <dbl>
+
+1 AAP1       324.           1.77 0.306  5.78 0.00000000733 0.000000358
+
+2 ABCB16     251.           2.75 0.498  5.52 0.0000000333  0.00000139 
+
+3 ABCB3     1929.           1.35 0.292  4.62 0.00000386    0.0000944  
+
+4 ABCG21     223.           1.17 0.329  3.56 0.000378      0.00462    
+
+5 ABCG22    5563.           1.73 0.316  5.46 0.0000000484  0.00000195 
+
+6 ABCG33    2736.           1.19 0.275  4.31 0.0000161     0.000321   
+
+> keytypes(org)
+
+ [1] "ACCNUM"      "ALIAS"       "ENTREZID"    "EVIDENCE"    "EVIDENCEALL" "GENENAME"   
+
+ [7] "GID"         "GO"          "GOALL"       "ONTOLOGY"    "ONTOLOGYALL" "PMID"       
+
+[13] "REFSEQ"      "SYMBOL"      "UNIGENE"
+
+
+
+
+Your gene column contains gene symbols (AAP1, ABCB16, ABCB3, ABCG21, ABCG22, ABCG33), and your AnnotationDb (org) has "SYMBOL" in keytypes(org).
+
+Use gene as the column in your tables and keyType = "SYMBOL" in enrichGO().
+
+1. Extract Upregulated and Downregulated Gene Vectors
+Pull unique, non-missing symbols from the gene column of both tables:
+
+R
+
+
+up_vec <- up_genes$gene %>%
+  as.character() %>%
+  trimws() %>%
+  discard(~ is.na(.x) || .x == "") %>%
+  unique()
+
+down_vec <- down_genes$gene %>%
+  as.character() %>%
+  trimws() %>%
+  discard(~ is.na(.x) || .x == "") %>%
+  unique()
+
+length(up_vec)
+length(down_vec)
+2. Run enrichGO() Using keyType = "SYMBOL"
+Since your input IDs are already symbols, keep readable = FALSE (setting readable = TRUE when keyType = "SYMBOL" can trigger duplicate-mapping warnings or errors depending on the OrgDb). Start with ont = "BP" (or switch to "MF", "CC", or "ALL"):
+
+R
+
+
+ego_up <- enrichGO(
+  gene          = up_vec,
+  OrgDb         = org,
+  keyType       = "SYMBOL",
+  ont           = "BP",
+  pAdjustMethod = "BH",
+  pvalueCutoff  = 0.05,
+  qvalueCutoff  = 0.05,
+  readable      = FALSE
+)
+
+ego_down <- enrichGO(
+  gene          = down_vec,
+  OrgDb         = org,
+  keyType       = "SYMBOL",
+  ont           = "BP",
+  pAdjustMethod = "BH",
+  pvalueCutoff  = 0.05,
+  qvalueCutoff  = 0.05,
+  readable      = FALSE
+)
+
+head(as.data.frame(ego_up))
+head(as.data.frame(ego_down))
+
+now that i have my go term enrichment files, how should i view the most common functions
+
+library(enrichplot)
+library(ggplot2)
+
+# Dotplot of top 15 functions (x-axis = GeneRatio, color = p.adjust, size = Count)
+dotplot(ego_up, showCategory = 15) +
+  ggtitle("Top Upregulated GO Biological Processes")
+
+# Barplot of top 15 functions ranked by count / significance
+barplot(ego_up, showCategory = 15) +
+  ggtitle("Top Upregulated GO Biological Processes")
