@@ -49,6 +49,3 @@ GenAI Usage:
 
 Generative AI was used in the creation of this project. Google Gemini was the AI used. Generative AI was needed to draft initial procedures for clusterProfiler and making count tables, as these were not covered in class in depth. I had AI draft an intial script, in which I would change to match the data of choice. Google Gemini was also used to troubleshoot errors throughout the process. Prompts used throughout the project in generative AI are documented in doc/AI/README.md. 
 
-Files to Ignore:
-
-The progress-reports document progress of the project, they are not relevant to running of the project. 
