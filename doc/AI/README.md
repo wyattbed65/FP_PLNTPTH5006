@@ -707,3 +707,15 @@ dotplot(ego_up, showCategory = 15) +
 # Barplot of top 15 functions ranked by count / significance
 barplot(ego_up, showCategory = 15) +
   ggtitle("Top Upregulated GO Biological Processes")
+
+  I want to look at specific GO-terms
+
+  library(dplyr)
+
+target_go_ids <- c("GO:0006915", "GO:0000082", "GO:0051301")
+
+# Replace `ID` with your GO ID column name (e.g., term_id or GOID)
+selected_terms <- go_df %>%
+  filter(ID %in% target_go_ids)
+
+print(selected_terms)

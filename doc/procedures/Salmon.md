@@ -8,13 +8,13 @@
 #### This Will Be Done Using Mac Terminal and Mac Commands. The Path (Up to /FP) Will Be Customized For the User. DO NOT USE /fs/ess/PAS3493/people/wyattbed65/ for replication.
 
 ```bash
-#Make Directory
+#Make Directory in OSC
 mkdir doc/ReferenceGenome
-#Downloading Transcript Data into OSC
+#Downloading Transcript Data into OSC (Run This in Mac Terminal)
 scp ~/Desktop/PLNTPTH5006/tomato_transcripts.zip wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/doc/ReferenceGenome
 ```
 ```bash
-#Separating the FASTA File From the Zip File
+#Separating the FASTA File From the Zip File (Return to OSC)
 unzip -l doc/ReferenceGenome/tomato_transcripts.zip
 ```
 ```bash

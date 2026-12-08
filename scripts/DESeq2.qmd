@@ -18,15 +18,15 @@ library(tximport)
 ```
 ```{r}
 #Creating Needed Directories (Only Run Once)
-dir.create("/results/DEseq2/counts")
-dir.create("/results/DEseq2/dds")
-dir.create("/results/DEseq2/downregulated")
-dir.create("/results/DEseq2/upregulated")
-dir.create("/results/DEseq2/res")
+dir.create("results/DEseq2/counts")
+dir.create("results/DEseq2/dds")
+dir.create("results/DEseq2/downregulated")
+dir.create("results/DEseq2/upregulated")
+dir.create("results/DEseq2/res")
 ```
  ```{r}
 #This is the Transcript Database Used For Salmon Quantification Tables, We Will Use These Commands To Extract Headers, Or Trnacript and Gene IDs
- lines <- readLines("/doc/ReferenceGenome/rna.fna")
+ lines <- readLines("doc/ReferenceGenome/rna.fna")
 headers <- sub("^>", "", lines[grepl("^>", lines)])
 
 # This Command Will Effectively Extract Transcript IDs 
@@ -48,12 +48,12 @@ tx2gene <- data.frame(
 samples <- c("Sample1", "Sample2", "Sample3", "Sample4", "Sample5", "Sample6")
 #Point To Each Quant Subdirectory
 sample_directory <- c(
-  Sample1 = "/results/Salmon/Quant/S1",
-  Sample2 = "/results/Salmon/Quant/S2",
-  Sample3 = "/results/Salmon/Quant/S3",
-  Sample4 = "/results/Salmon/Quant/S4",
-  Sample5 = "/results/Salmon/Quant/S5",
-  Sample6 = "/results/Salmon/Quant/S6"
+  Sample1 = "results/Salmon/Quant/S1",
+  Sample2 = "results/Salmon/Quant/S2",
+  Sample3 = "results/Salmon/Quant/S3",
+  Sample4 = "results/Salmon/Quant/S4",
+  Sample5 = "results/Salmon/Quant/S5",
+  Sample6 = "results/Salmon/Quant/S6"
 )
 #Point to Each Salmon Quantification Table
 files <- file.path(sample_directory[samples], "quant.sf")
@@ -75,7 +75,7 @@ txi <- tximport(
 #Renaming Gene Counts and Inlucing Only Counts In The New Table
 gene_counts <- txi$counts
 #Saving Count Table Into Directory
-write.csv(gene_counts, file = "/results/DEseq2/counts/count_table.csv", row.names = TRUE)
+write.csv(gene_counts, file = "results/DEseq2/counts/count_table.csv", row.names = TRUE)
 ```
 
 ## Differential Expression Analysis
@@ -97,12 +97,12 @@ library(tidyverse)
 
 ```{r}
 #Establishes Differential Results Directories And a Differential Data Set Directories
-res_file <- here("/results/DEseq2/res/res.csv")
-dds_file <- here("/results/DEseq2/dds/dds.rds")
+res_file <- here("results/DEseq2/res/res.csv")
+dds_file <- here("results/DEseq2/dds/dds.rds")
 ```
 ```{r}
 #Reloading Count Tables
-counts_raw <- read_csv(here("/results/DEseq2/counts/count_table.csv"))
+counts_raw <- read_csv(here("results/DEseq2/counts/count_table.csv"))
 #Moving Gene IDs Into A Separate Column So They Are Not Picked Up By DEseq2
 gene_count <- counts_raw |>
   column_to_rownames(var = "...1")
@@ -162,9 +162,9 @@ up_reg <- significant_genes |>
 down_reg <- significant_genes |>
   filter(log2FoldChange <= -1)
 #Saving Upregulated Genes In Directory
-write_csv(up_reg, file.path("/results/DEseq2/upregulated/upregulated.csv"))
+write_csv(up_reg, file.path("results/DEseq2/upregulated/upregulated.csv"))
 #Saving Downregulated Genes
-write_csv(down_reg, file.path("/results/DEseq2/downregulated/downregulated.csv"))
+write_csv(down_reg, file.path("results/DEseq2/downregulated/downregulated.csv"))
 ```
 
 

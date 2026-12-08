@@ -22,5 +22,6 @@ ego_up <- enrichGO(
 
 5.) The next block involves saving GO-Term Files into my directory.
 
-6.) The last block involves making a dot plot to visualize the top 15 functions of both up and down regulated, in which i can change in order to see more functions.
+6.) The second to last block involves making a dot plot to visualize the top 15 functions of both up and down regulated, in which i can change in order to see more functions.
 
+7.) The last block searches for specific functions and identifies the genes that cause these functions.

@@ -35,9 +35,9 @@ org <- ah[["AH119847"]]
 
 ```{r}
 #Loading Up Regulated Genes
-up_genes <- read_csv("/results/DEseq2/upregulated/upregulated.csv")
+up_genes <- read_csv("results/DEseq2/upregulated/upregulated.csv")
 #Loading Down Regulated Genes
-down_genes <- read_csv("/results/DEseq2/downregulated/downregulated.csv")
+down_genes <- read_csv("results/DEseq2/downregulated/downregulated.csv")
 ```
 
 ```{r}
@@ -68,19 +68,19 @@ ego_down <- enrichGO(
 ```
 ```{r}
 #Creating Directories (Only Run Once)
-dir.create("/results/clusterProfiler/upregulated")
-dir.create("/results/clusterProfiler/downregulated")
+dir.create("results/clusterProfiler/upregulated")
+dir.create("results/clusterProfiler/downregulated")
 ```
 ```{r}
 #Saving Up Regulated Genes to Directory
 write_csv(
   as.data.frame(ego_up),
-  file.path("/results/clusterProfiler/upregulated/up_goterm.csv")
+  file.path("results/clusterProfiler/upregulated/up_goterm.csv")
 )
 #Saving Down Regulated to Directory
 write_csv(
   as.data.frame(ego_down),
-  file.path("/results/clusterProfiler/downregulated/down_goterm.csv")
+  file.path("results/clusterProfiler/downregulated/down_goterm.csv")
 )
 ```
 ```{r}
@@ -92,4 +92,18 @@ dotplot(ego_up, showCategory = 15) +
 #Dot Plot Formation Down Regulated
 dotplot(ego_down, showCategory = 15) +
   ggtitle("Top Downregulated GO Biological Processes")
+```
+
+```{r}
+library(dplyr)
+#GO: 0008643 Carbohydrate transport
+#GO: 0009915 Phloem Sucrose Loading
+target_go <- c("GO:0008643", "GO:0009915")
+#Up Regulated GO-Term Tables
+up_go_id <- read.csv("results/clusterProfiler/upregulated/up_goterm.csv")
+#Find GO IDs in Up Regulated Tables
+go_terms <- up_go_id |>
+  filter(ID %in% target_go)
+#Shows If the Functions Are There Or Not
+print(go_terms)
 ```

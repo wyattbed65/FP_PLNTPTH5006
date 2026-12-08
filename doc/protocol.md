@@ -104,13 +104,13 @@ sbatch scripts/multiqc.sh results/TrimGalore results/MultiQC
 #### This Will Be Done Using Mac Terminal and Mac Commands. The Path (Up to /FP) Will Be Customized For the User. DO NOT USE /fs/ess/PAS3493/people/wyattbed65/ for replication.
 
 ```bash
-#Make Directory
+#Make Directory In OSC
 mkdir doc/ReferenceGenome
-#Downloading Transcript Data into OSC
+#Downloading Transcript Data into OSC (Run This Code In Mac Terminal)
 scp ~/Desktop/PLNTPTH5006/tomato_transcripts.zip wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/doc/ReferenceGenome
 ```
 ```bash
-#Separating the FASTA File From the Zip File
+#Separating the FASTA File From the Zip File (Reutrn to OSC)
 unzip -l doc/ReferenceGenome/tomato_transcripts.zip
 ```
 ```bash
@@ -176,11 +176,11 @@ library(tximport)
 ```
 ```{r}
 #Creating Needed Directories (Only Run Once)
-dir.create("/results/DEseq2/counts")
-dir.create("/results/DEseq2/dds")
-dir.create("/results/DEseq2/downregulated")
-dir.create("/results/DEseq2/upregulated")
-dir.create("/results/DEseq2/res")
+dir.create("results/DEseq2/counts")
+dir.create("results/DEseq2/dds")
+dir.create("results/DEseq2/downregulated")
+dir.create("results/DEseq2/upregulated")
+dir.create("results/DEseq2/res")
 ```
  ```{r}
 #This is the Transcript Database Used For Salmon Quantification Tables, We Will Use These Commands To Extract Headers, Or Transcript and Gene IDs
@@ -206,12 +206,12 @@ tx2gene <- data.frame(
 samples <- c("Sample1", "Sample2", "Sample3", "Sample4", "Sample5", "Sample6")
 #Point To Each Quant Subdirectory
 sample_directory <- c(
-  Sample1 = "/results/Salmon/Quant/S1",
-  Sample2 = "/results/Salmon/Quant/S2",
-  Sample3 = "/results/Salmon/Quant/S3",
-  Sample4 = "/results/Salmon/Quant/S4",
-  Sample5 = "/results/Salmon/Quant/S5",
-  Sample6 = "/results/Salmon/Quant/S6"
+  Sample1 = "results/Salmon/Quant/S1",
+  Sample2 = "results/Salmon/Quant/S2",
+  Sample3 = "results/Salmon/Quant/S3",
+  Sample4 = "results/Salmon/Quant/S4",
+  Sample5 = "results/Salmon/Quant/S5",
+  Sample6 = "results/Salmon/Quant/S6"
 )
 #Point to Each Salmon Quantification Table
 files <- file.path(sample_directory[samples], "quant.sf")
@@ -233,7 +233,7 @@ txi <- tximport(
 #Renaming Gene Counts and Inlucing Only Counts In The New Table
 gene_counts <- txi$counts
 #Saving Count Table Into Directory
-write.csv(gene_counts, file = "/results/DEseq2/counts/count_table.csv", row.names = TRUE)
+write.csv(gene_counts, file = "results/DEseq2/counts/count_table.csv", row.names = TRUE)
 ```
 
 ## Differential Expression Analysis
@@ -255,12 +255,12 @@ library(tidyverse)
 
 ```{r}
 #Establishes Differential Results Directories And a Differential Data Set Directories
-res_file <- here("/results/DEseq2/res/res.csv")
-dds_file <- here("/results/DEseq2/dds/dds.rds")
+res_file <- here("results/DEseq2/res/res.csv")
+dds_file <- here("results/DEseq2/dds/dds.rds")
 ```
 ```{r}
 #Reloading Count Tables
-counts_raw <- read_csv(here("/results/DEseq2/counts/count_table.csv"))
+counts_raw <- read_csv(here("results/DEseq2/counts/count_table.csv"))
 #Moving Gene IDs Into A Separate Column So They Are Not Picked Up By DEseq2 (Moves Frst Column Out of Data Cell to Become the Row Names)
 gene_count <- counts_raw |>
   column_to_rownames(var = "...1")
@@ -320,9 +320,9 @@ up_reg <- significant_genes |>
 down_reg <- significant_genes |>
   filter(log2FoldChange <= -1)
 #Saving Upregulated Genes In Directory
-write_csv(up_reg, file.path("/results/DEseq2/upregulated/upregulated.csv"))
+write_csv(up_reg, file.path("results/DEseq2/upregulated/upregulated.csv"))
 #Saving Downregulated Genes
-write_csv(down_reg, file.path("/results/DEseq2/downregulated/downregulated.csv"))
+write_csv(down_reg, file.path("results/DEseq2/downregulated/downregulated.csv"))
 ```
 
 # **Steps For GO-Term Enrichment Analysis**
@@ -358,9 +358,9 @@ org <- ah[["AH119847"]]
 
 ```{r}
 #Loading Up Regulated Genes
-up_genes <- read_csv("/results/DEseq2/upregulated/upregulated.csv")
+up_genes <- read_csv("results/DEseq2/upregulated/upregulated.csv")
 #Loading Down Regulated Genes
-down_genes <- read_csv("/results/DEseq2/downregulated/downregulated.csv")
+down_genes <- read_csv("results/DEseq2/downregulated/downregulated.csv")
 ```
 
 ```{r}
@@ -391,19 +391,19 @@ ego_down <- enrichGO(
 ```
 ```{r}
 #Creating Directories (Only Run Once)
-dir.create("/results/clusterProfiler/upregulated")
-dir.create("/results/clusterProfiler/downregulated")
+dir.create("results/clusterProfiler/upregulated")
+dir.create("results/clusterProfiler/downregulated")
 ```
 ```{r}
 #Saving Up Regulated Genes to Directory
 write_csv(
   as.data.frame(ego_up),
-  file.path("/results/clusterProfiler/upregulated/up_goterm.csv")
+  file.path("results/clusterProfiler/upregulated/up_goterm.csv")
 )
 #Saving Down Regulated to Directory
 write_csv(
   as.data.frame(ego_down),
-  file.path("/results/clusterProfiler/downregulated/down_goterm.csv")
+  file.path("results/clusterProfiler/downregulated/down_goterm.csv")
 )
 ```
 ```{r}
@@ -415,4 +415,17 @@ dotplot(ego_up, showCategory = 15) +
 #Dot Plot Formation Down Regulated
 dotplot(ego_down, showCategory = 15) +
   ggtitle("Top Downregulated GO Biological Processes")
+```
+```{r}
+library(dplyr)
+#GO: 0008643 Carbohydrate transport
+#GO: 0009915 Phloem Sucrose Loading
+target_go <- c("GO:0008643", "GO:0009915")
+#Up Regulated GO-Term Tables
+up_go_id <- read.csv("results/clusterProfiler/upregulated/up_goterm.csv")
+#Find GO IDs in Up Regulated Tables
+go_terms <- up_go_id |>
+  filter(ID %in% target_go)
+#Shows If the Functions Are There Or Not
+print(go_terms)
 ```

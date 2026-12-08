@@ -57,8 +57,6 @@ fasterq-dump --split-files SRR17703600 -O data/reads/6 -t $TMPDIR -e 4
 #### Note: The Contents of the Next Steps will be Run Using a Script. This Script is Located in the Script Directory, Named as trimgalore.sh. Note, all forward reads are named S1 (or whatever number sample they are) followed by _1, while the reverse reads are followed by _2. 
 
 ```bash
-#Make Directory
-mkdir data
 #Perform TrimGalore on Sample 1
 sbatch scripts/trimgalore.sh data/reads/1/S1_1.fastq data/reads/1/S1_2.fastq results/TrimGalore
 #Perform TrimGalore on Sample 2

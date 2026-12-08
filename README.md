@@ -25,9 +25,7 @@ Sample 5 Accession: SRR17703596
 
 Sample 6 Accession: SRR17703600
 
-Protocol: To recreate this project, procedures are listed in doc/procedures. The README.md file located in this directory lists the order that the user should complete the protocol documents in. They are listed in the following order. **However, the document protocol.md contains all steps for the experiment in order. The individual procedures are available in case the user wants to run a singular step or doesn't want to be overwhelmed.**
-
-**It Is Vital That All Steps Are Conducted in FP Working Directory**
+Protocol: To recreate this project, procedures are listed in doc/procedures. The README.md file located in this directory lists the order that the user should complete the protocol documents in. They are listed in the following order. 
 
 1.) TrimGalore.md
 
@@ -43,6 +41,9 @@ Protocol: To recreate this project, procedures are listed in doc/procedures. The
 
 Note, steps 5 and 6 are comleted using Positron. These steps will need to be completed in R. 
 
+**However, the document protocol.md contains all steps for the experiment in order. The individual procedures are available in case the user wants to run a singular step or doesn't want to be overwhelmed.**
+
+**It Is Vital That All Steps Are Conducted in FP Working Directory**
 
 GenAI Usage:
 

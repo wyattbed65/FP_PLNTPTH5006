@@ -38,7 +38,7 @@ Sample 6 Accession: SRR17703600
 
 
 
-I will be working with raw reads from a RNA-seq data set. This RNA data set was dervied from a tomato infected with Meloidogyne incognita, commonly known as root-knot nematode. Samples 1-3 consist of a tomato that has not been infected, or the control. Samples 4-6 represent RNA sequencing data of roots that have been infected. Both of these were taken 7 days after inoculation of the nematodes. For my project in graduate school, I will be working with Meloidogyne incognita and I wanted to have practice working with this data. This data is paired end Illumina NextSeq 500 RNA-seq reads. 
+I will be working with raw reads from a RNA-seq data set. This RNA data set was dervied from a tomato infected with Meloidogyne incognita, commonly known as root-knot nematode. Samples 1-3 consist of a tomato that has not been infected, or the control. Samples 4-6 represent RNA sequencing data of roots that have been infected. Both of these were taken 7 days after inoculation of the nematodes, the control samples were not infected. For my thesis project in graduate school, I will be working with Meloidogyne incognita RNA and I wanted to have practice working with this data. This data is paired end Illumina NextSeq 500 RNA-seq reads. 
 
 1.) Sample 1: 4.3 gigabases, 1.4 Gb
 
@@ -87,5 +87,5 @@ I am unsure how to perform the differential analysis and Go-Term analysis. I loo
 
 **Why I Chose This Project**
 
-For my graduate school project, I will be performing the same analysis as this project, but it will be with data that I have collected regarding developemnt of both root-knot nematode galls and maize transfer cells. I need to know how to do the exact analysis from this project in order to complete my project successfully. This will be amazing practice and a great reference for when I need to analyze my experimental data. 
+For my graduate school project, I will be performing the same analysis as this project, but it will be with data that I have collected regarding developemnt of both root-knot nematode galls and maize transfer cells. I need to know how to generate GO-Term Enrichment analyses from this project in order to complete my project successfully. This will be amazing practice and a great reference for when I need to analyze my experimental data. 
 
