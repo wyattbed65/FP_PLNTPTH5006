@@ -13,3 +13,5 @@ Downloading the data sets are not necessary as the fastq--dump command will gene
 When downloading reference genome and data sets to the document, it is important that the user plugs their own directory path into the mac terminal in order to properly download the reference genome and data to the directory. Currently in the protocol, it has fs/ess/PAS3493/people/wyattbed65/FP, which is to be replaced by the users path.
 
 **All steps need to be conducting using the FP working directory, or else they will not work**
+
+**Scripts are created outside of the protocol. They are provided in the document, it is important to use them exactly as they are**

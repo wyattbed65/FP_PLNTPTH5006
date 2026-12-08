@@ -49,7 +49,7 @@ module load sratoolkit/3.0.2
 
 ```bash
 #This Tool Allows Direct Extraction From SRA
-mkdir data/reads/(one for each sample)
+mkdir -p data/reads/(one for each sample)
 #Sample 1
 fasterq-dump --split-files SRR17703590 -O data/reads/1 -t $TMPDIR -e 4
 #Sample 2
@@ -105,7 +105,7 @@ sbatch scripts/multiqc.sh results/TrimGalore results/MultiQC
 
 ```bash
 #Make Directory In OSC
-mkdir doc/ReferenceGenome
+mkdir -p doc/ReferenceGenome
 #Downloading Transcript Data into OSC (Run This Code In Mac Terminal)
 scp ~/Desktop/PLNTPTH5006/tomato_transcripts.zip wyattbed65@sftp.osc.edu:/fs/ess/PAS3493/people/wyattbed65/FP/doc/ReferenceGenome
 ```

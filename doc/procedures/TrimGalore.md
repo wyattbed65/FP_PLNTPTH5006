@@ -38,7 +38,7 @@ module load sratoolkit/3.0.2
 
 ```bash
 #This Tool Allows Direct Extraction From SRA
-mkdir data/reads/(one for each sample)
+mkdir -p data/reads/(one for each sample)
 #Sample 1
 fasterq-dump --split-files SRR17703590 -O data/reads/1 -t $TMPDIR -e 4
 #Sample 2
